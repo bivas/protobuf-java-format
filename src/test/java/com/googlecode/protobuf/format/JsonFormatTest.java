@@ -87,6 +87,22 @@ public class JsonFormatTest {
         assertThat(builder.build(), is(input));
     }
 
+    @Test
+    public void testUnknownFixedFieldsUseUnsignedDecimal() {
+        UnknownFieldSet fields = UnknownFieldSet.newBuilder()
+                .addField(4, UnknownFieldSet.Field.newBuilder()
+                        .addFixed32(42)
+                        .addFixed32(-1)
+                        .addFixed64(-1L)
+                        .build())
+                .build();
+
+        String expected = "{\"4\": [42, 4294967295, 18446744073709551615]}";
+        assertThat(JSON_FORMATTER.printToString(fields), is(expected));
+        Message message = Issue23.MsgWithUnknownFields.newBuilder().setUnknownFields(fields).build();
+        assertThat(JSON_FORMATTER.printToString(message), is(expected));
+    }
+
     // TODO(scr): Re-enable test when the code is fixed to enable slurping unknown fields into the message.
     @Test(enabled = false, description = "https://github.com/bivas/protobuf-java-format/issues/23")
     public void testIssue23() throws Exception {

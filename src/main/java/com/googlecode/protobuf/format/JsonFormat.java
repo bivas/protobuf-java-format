@@ -106,14 +106,15 @@ public class JsonFormat extends AbstractCharBasedFormatter {
 
     protected void print(Message message, JsonGenerator generator) throws IOException {
 
-        for (Iterator<Map.Entry<FieldDescriptor, Object>> iter = message.getAllFields().entrySet().iterator(); iter.hasNext();) {
+        Map<FieldDescriptor, Object> fields = message.getAllFields();
+        for (Iterator<Map.Entry<FieldDescriptor, Object>> iter = fields.entrySet().iterator(); iter.hasNext();) {
             Map.Entry<FieldDescriptor, Object> field = iter.next();
             printField(field.getKey(), field.getValue(), generator);
             if (iter.hasNext()) {
                 generator.print(",");
             }
         }
-        if (message.getUnknownFields().asMap().size() > 0)
+        if (!fields.isEmpty() && !message.getUnknownFields().asMap().isEmpty())
             generator.print(", ");
         printUnknownFields(message.getUnknownFields(), generator);
     }
@@ -253,12 +254,12 @@ public class JsonFormat extends AbstractCharBasedFormatter {
             for (int value : field.getFixed32List()) {
                 if (firstValue) {firstValue = false;}
                 else {generator.print(", ");}
-                generator.print(String.format((Locale) null, "0x%08x", value));
+                generator.print(unsignedToString(value));
             }
             for (long value : field.getFixed64List()) {
                 if (firstValue) {firstValue = false;}
                 else {generator.print(", ");}
-                generator.print(String.format((Locale) null, "0x%016x", value));
+                generator.print(unsignedToString(value));
             }
             for (ByteString value : field.getLengthDelimitedList()) {
                 if (firstValue) {firstValue = false;}
